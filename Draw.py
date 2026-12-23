@@ -1,5 +1,6 @@
-import json
+﻿import json
 import os
+import textwrap
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox, simpledialog
 from matplotlib.figure import Figure
@@ -18,23 +19,23 @@ except ImportError:
     savgol_filter = None
 
 SCHEME_NAMES_ZH = {
-    'ColorBrewer Set1': 'ColorBrewer 集合1',
-    'ColorBrewer Set2': 'ColorBrewer 集合2',
-    'ColorBrewer Set3': 'ColorBrewer 集合3',
-    'ColorBrewer Dark2': 'ColorBrewer 深色2',
-    'ColorBrewer Paired': 'ColorBrewer 配对',
-    'Tableau 10': 'Tableau 10色',
-    'Tableau 20': 'Tableau 20色',
-    'Okabe-Ito (Colorblind)': 'Okabe-Ito (色盲友好)',
-    'Wong (Colorblind)': 'Wong (色盲友好)',
-    'Tol Bright': 'Tol 明亮',
-    'Tol Vibrant': 'Tol 鲜艳',
-    'Nature Style': 'Nature 风格',
-    'Science Style': 'Science 风格',
-    'IEEE Standard': 'IEEE 标准',
-    'Matplotlib Default': 'Matplotlib 默认',
-    'Seaborn Deep': 'Seaborn 深色',
-    'Seaborn Colorblind': 'Seaborn 色盲友好',
+    'ColorBrewer Set1': 'ColorBrewer 闆嗗悎1',
+    'ColorBrewer Set2': 'ColorBrewer 闆嗗悎2',
+    'ColorBrewer Set3': 'ColorBrewer 闆嗗悎3',
+    'ColorBrewer Dark2': 'ColorBrewer 娣辫壊2',
+    'ColorBrewer Paired': 'ColorBrewer 閰嶅',
+    'Tableau 10': 'Tableau 10',
+    'Tableau 20': 'Tableau 20',
+    'Okabe-Ito (Colorblind)': 'Okabe-Ito (鑹茬洸鍙嬪ソ)',
+    'Wong (Colorblind)': 'Wong (鑹茬洸鍙嬪ソ)',
+    'Tol Bright': 'Tol 鏄庝寒',
+    'Tol Vibrant': 'Tol 椴滆壋',
+    'Nature Style': 'Nature 椋庢牸',
+    'Science Style': 'Science 椋庢牸',
+    'IEEE Standard': 'IEEE 鏍囧噯',
+    'Matplotlib Default': 'Matplotlib 榛樿',
+    'Seaborn Deep': 'Seaborn 娣辫壊',
+    'Seaborn Colorblind': 'Seaborn 鑹茬洸鍙嬪ソ',
     'Viridis': 'Viridis',
     'Plasma': 'Plasma',
     'Inferno': 'Inferno',
@@ -70,7 +71,7 @@ COLOR_SCHEMES = {
 }
 
 class ColorPickerDialog:
-    """科研配色选择器对话框"""
+    """Doc."""
     def __init__(self, parent, current_color, color_schemes):
         self.scheme_names_zh = SCHEME_NAMES_ZH
         self.scheme_names_reverse = SCHEME_NAMES_REVERSE
@@ -90,15 +91,15 @@ class ColorPickerDialog:
         self.create_widgets()
 
     def create_widgets(self):
-        # 主框架
+        # 涓绘鏋?
         main_frame = ttk.Frame(self.dialog, padding=10)
         main_frame.pack(fill=tk.BOTH, expand=True)
 
-        # 配色方案选择
+        # 閰嶈壊鏂规閫夋嫨
         ttk.Label(main_frame, text="Color Scheme:").pack(anchor=tk.W, pady=(0,5))
 
         self.scheme_var = tk.StringVar()
-        # 默认选中第一个配色方案
+        # 榛樿閫変腑绗竴涓厤鑹叉柟妗?
         first_scheme_zh = list(self.scheme_names_zh.values())[0]
         self.scheme_var.set(first_scheme_zh)
 
@@ -111,34 +112,34 @@ class ColorPickerDialog:
         self.scheme_combo.pack(fill=tk.X, pady=(0,10))
         self.scheme_combo.bind('<<ComboboxSelected>>', self.on_scheme_selected)
 
-        # 颜色预览区域
+        # 棰滆壊棰勮鍖哄煙
         ttk.Label(main_frame, text="Color Preview:").pack(anchor=tk.W, pady=(0,5))
 
-        # 创建带滚动条的框架
+        # 鍒涘缓甯︽粴鍔ㄦ潯鐨勬鏋?
         self.color_canvas_frame = ttk.Frame(main_frame)
         self.color_canvas_frame.pack(fill=tk.BOTH, expand=True, pady=(0,10))
 
-        # 创建画布和滚动条
+        # 鍒涘缓鐢诲竷鍜屾粴鍔ㄦ潯
         self.color_canvas = tk.Canvas(self.color_canvas_frame, height=200, width=280)
         self.color_scrollbar = ttk.Scrollbar(self.color_canvas_frame, orient=tk.VERTICAL, command=self.color_canvas.yview)
         self.color_canvas.configure(yscrollcommand=self.color_scrollbar.set)
 
-        # 放置画布和滚动条
+        # 鏀剧疆鐢诲竷鍜屾粴鍔ㄦ潯
         self.color_scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
         self.color_canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
 
-        # 创建颜色按钮的容器框架
+        # 鍒涘缓棰滆壊鎸夐挳鐨勫鍣ㄦ鏋?
         self.color_frame = ttk.Frame(self.color_canvas)
         self.color_canvas.create_window((0, 0), window=self.color_frame, anchor=tk.NW)
 
-        # 绑定鼠标滚轮事件
+        # 缁戝畾榧犳爣婊氳疆浜嬩欢
         self.color_canvas.bind('<Configure>', self.on_canvas_configure)
         self.color_canvas.bind_all('<MouseWheel>', self.on_mousewheel)
 
         self.color_buttons = []
         self.create_color_buttons()
 
-        # 当前选择显示
+        # 褰撳墠閫夋嫨鏄剧ず
         current_frame = ttk.Frame(main_frame)
         current_frame.pack(fill=tk.X, pady=(10,0))
 
@@ -146,19 +147,19 @@ class ColorPickerDialog:
         self.current_label = ttk.Label(current_frame, text="", foreground=self.current_color)
         self.current_label.pack(side=tk.LEFT, padx=(10,0))
 
-        # 自定义颜色输入
+        # 鑷畾涔夐鑹茶緭鍏?
         custom_frame = ttk.Frame(main_frame)
         custom_frame.pack(fill=tk.X, pady=(10,0))
 
-        ttk.Label(custom_frame, text="自定义颜色 (十六进制):").pack(side=tk.LEFT)
+        ttk.Label(custom_frame, text="鑷畾涔夐鑹?(鍗佸叚杩涘埗):").pack(side=tk.LEFT)
         self.custom_color_var = tk.StringVar()
         self.custom_color_entry = ttk.Entry(custom_frame, textvariable=self.custom_color_var, width=10)
         self.custom_color_entry.pack(side=tk.LEFT, padx=(5,0))
-        # 设置占位符文本，提示用户输入格式
+        # 璁剧疆鍗犱綅绗︽枃鏈紝鎻愮ず鐢ㄦ埛杈撳叆鏍煎紡
         self.custom_color_entry.insert(0, "#000000")
         self.custom_color_entry.config(foreground='gray')
 
-        # 绑定事件，当用户开始输入时清除占位符
+        # 缁戝畾浜嬩欢锛屽綋鐢ㄦ埛寮€濮嬭緭鍏ユ椂娓呴櫎鍗犱綅绗?
         def on_entry_focus(event):
             if self.custom_color_entry.get() == "#000000":
                 self.custom_color_entry.delete(0, tk.END)
@@ -172,9 +173,9 @@ class ColorPickerDialog:
         self.custom_color_entry.bind('<FocusIn>', on_entry_focus)
         self.custom_color_entry.bind('<FocusOut>', on_entry_focusout)
 
-        ttk.Button(custom_frame, text="应用自定义", command=self.apply_custom_color).pack(side=tk.LEFT, padx=(5,0))
+        ttk.Button(custom_frame, text="Apply Custom", command=self.apply_custom_color).pack(side=tk.LEFT, padx=(5,0))
 
-        # 按钮区域
+        # 鎸夐挳鍖哄煙
         btn_frame = ttk.Frame(main_frame)
         btn_frame.pack(fill=tk.X, pady=(20,0))
 
@@ -182,8 +183,8 @@ class ColorPickerDialog:
         ttk.Button(btn_frame, text="Cancel", command=self.on_cancel).pack(side=tk.RIGHT)
 
     def create_color_buttons(self):
-        """创建颜色按钮网格"""
-        # 清除之前的按钮和行容器，防止残留的空白行
+        """Doc."""
+        # 娓呴櫎涔嬪墠鐨勬寜閽拰琛屽鍣紝闃叉娈嬬暀鐨勭┖鐧借
         for btn in self.color_buttons:
             try:
                 btn.destroy()
@@ -196,34 +197,34 @@ class ColorPickerDialog:
             except Exception:
                 pass
 
-        # 获取当前选中的配色方案的颜色列表
+        # 鑾峰彇褰撳墠閫変腑鐨勯厤鑹叉柟妗堢殑棰滆壊鍒楄〃
         selected_scheme_zh = self.scheme_var.get()
         if selected_scheme_zh:
             selected_scheme_en = self.scheme_names_reverse.get(selected_scheme_zh, selected_scheme_zh)
             colors = self.color_schemes.get(selected_scheme_en, [])
         else:
-            # 如果没有选中方案，默认使用第一个方案
+            # 濡傛灉娌℃湁閫変腑鏂规锛岄粯璁や娇鐢ㄧ涓€涓柟妗?
             first_scheme = list(self.color_schemes.keys())[0]
             colors = self.color_schemes.get(first_scheme, [])
 
-        # 根据颜色数量动态调整网格布局
+        # 鏍规嵁棰滆壊鏁伴噺鍔ㄦ€佽皟鏁寸綉鏍煎竷灞€
         if len(colors) <= 9:
-            # 3x3网格
+            # 3x3缃戞牸
             rows, cols = 3, 3
         elif len(colors) <= 12:
-            # 4x3网格
+            # 4x3缃戞牸
             rows, cols = 4, 3
         elif len(colors) <= 15:
-            # 5x3网格
+            # 5x3缃戞牸
             rows, cols = 5, 3
         else:
-            # 6x3网格，超过15个颜色时使用6x3布局
+            # 6x3缃戞牸锛岃秴杩?5涓鑹叉椂浣跨敤6x3甯冨眬
             rows, cols = 6, 3
 
-        # 创建网格
+        # 鍒涘缓缃戞牸
         for i in range(rows):
             row_frame = ttk.Frame(self.color_frame)
-            row_frame.pack(fill=tk.X, pady=1, anchor=tk.W)  # 确保左对齐
+            row_frame.pack(fill=tk.X, pady=1, anchor=tk.W)  # 纭繚宸﹀榻?
 
             for j in range(cols):
                 idx = i * cols + j
@@ -232,8 +233,8 @@ class ColorPickerDialog:
                     btn = tk.Button(
                         row_frame,
                         bg=color,
-                        text="",  # 不显示文字，只显示颜色
-                        width=8,  # 稍微缩小宽度
+                        text="",  # 涓嶆樉绀烘枃瀛楋紝鍙樉绀洪鑹?
+                        width=8,  # 绋嶅井缂╁皬瀹藉害
                         height=2,
                         relief=tk.RAISED,
                         command=lambda c=color: self.select_color(c)
@@ -241,40 +242,40 @@ class ColorPickerDialog:
                     btn.pack(side=tk.LEFT, padx=1, pady=1)
                     self.color_buttons.append(btn)
 
-        # 更新画布滚动区域：使用容器的请求尺寸（winfo_reqwidth/height）来避免空白
+        # 鏇存柊鐢诲竷婊氬姩鍖哄煙锛氫娇鐢ㄥ鍣ㄧ殑璇锋眰灏哄锛坵info_reqwidth/height锛夋潵閬垮厤绌虹櫧
         self.color_frame.update_idletasks()
 
         try:
             req_w = self.color_frame.winfo_reqwidth()
             req_h = self.color_frame.winfo_reqheight()
-            # 设置滚动区域并定位到顶部，添加少量边距
+            # 璁剧疆婊氬姩鍖哄煙骞跺畾浣嶅埌椤堕儴锛屾坊鍔犲皯閲忚竟璺?
             self.color_canvas.configure(scrollregion=(0, 0, req_w + 10, req_h + 10))
 
-            # 延迟多次将视图移动到顶部，确保不同平台/主题下都生效
+            # 寤惰繜澶氭灏嗚鍥剧Щ鍔ㄥ埌椤堕儴锛岀‘淇濅笉鍚屽钩鍙?涓婚涓嬮兘鐢熸晥
             def _reset_view():
                 try:
                     self.color_canvas.yview_moveto(0.0)
                     self.color_canvas.xview_moveto(0.0)
-                    # 同步更新小部件布局
+                    # 鍚屾鏇存柊灏忛儴浠跺竷灞€
                     self.color_canvas.update_idletasks()
                 except Exception:
                     pass
 
-            # 多阶段复位：短延迟与较大延迟一起使用，增强可靠性
+            # 澶氶樁娈靛浣嶏細鐭欢杩熶笌杈冨ぇ寤惰繜涓€璧蜂娇鐢紝澧炲己鍙潬鎬?
             self.color_canvas.after(10, _reset_view)
             self.color_canvas.after(80, _reset_view)
             self.color_canvas.after(200, _reset_view)
         except Exception:
-            # 兜底默认值
+            # 鍏滃簳榛樿鍊?
             self.color_canvas.configure(scrollregion=(0, 0, 280, 200))
             self.color_canvas.after(50, lambda: (self.color_canvas.yview_moveto(0.0), self.color_canvas.xview_moveto(0.0)))
 
     def on_scheme_selected(self, event):
-        """配色方案选择事件"""
+        """Doc."""
         chinese_name = self.scheme_var.get()
         self.selected_scheme = self.scheme_names_reverse.get(chinese_name, chinese_name)
         self.create_color_buttons()
-        # 再次触发复位，防止在某些系统/主题下滚动条位置未复位的问题
+        # 鍐嶆瑙﹀彂澶嶄綅锛岄槻姝㈠湪鏌愪簺绯荤粺/涓婚涓嬫粴鍔ㄦ潯浣嶇疆鏈浣嶇殑闂
         try:
             self.color_canvas.after(10, lambda: (self.color_canvas.yview_moveto(0.0), self.color_canvas.xview_moveto(0.0)))
             self.color_canvas.after(100, lambda: (self.color_canvas.yview_moveto(0.0), self.color_canvas.xview_moveto(0.0)))
@@ -282,11 +283,11 @@ class ColorPickerDialog:
             pass
 
     def select_color(self, color):
-        """选择颜色"""
+        """Doc."""
         self.selected_color = color
         self.current_label.config(text=color, foreground=color)
 
-        # 高亮显示选中的颜色
+        # 楂樹寒鏄剧ず閫変腑鐨勯鑹?
         for btn in self.color_buttons:
             if btn.cget('bg') == color:
                 btn.config(relief=tk.SUNKEN)
@@ -294,58 +295,58 @@ class ColorPickerDialog:
                 btn.config(relief=tk.RAISED)
 
     def on_canvas_configure(self, event):
-        """画布配置事件"""
+        """Doc."""
         self.color_canvas.configure(scrollregion=self.color_canvas.bbox('all'))
 
     def on_mousewheel(self, event):
-        """鼠标滚轮事件"""
+        """Doc."""
         self.color_canvas.yview_scroll(int(-1*(event.delta/120)), 'units')
 
     def apply_custom_color(self):
-        """应用自定义颜色"""
+        """Doc."""
         custom_color = self.custom_color_var.get().strip()
 
-        # 如果输入的是占位符文本，忽略
+        # 濡傛灉杈撳叆鐨勬槸鍗犱綅绗︽枃鏈紝蹇界暐
         if custom_color == "#000000" and self.custom_color_entry.cget('foreground') == 'gray':
-            messagebox.showwarning("输入提示", "请输入一个十六进制颜色代码，例如 #FF0000")
+            messagebox.showwarning("杈撳叆鎻愮ず", "璇疯緭鍏ヤ竴涓崄鍏繘鍒堕鑹蹭唬鐮侊紝渚嬪 #FF0000")
             return
 
-        # 移除所有空格和可能的额外字符
+        # 绉婚櫎鎵€鏈夌┖鏍煎拰鍙兘鐨勯澶栧瓧绗?
         custom_color = custom_color.replace(' ', '').upper()
 
-        # 如果没有#号，添加它
+        # 濡傛灉娌℃湁#鍙凤紝娣诲姞瀹?
         if not custom_color.startswith('#'):
             custom_color = '#' + custom_color
 
-        # 验证颜色格式
+        # 楠岃瘉棰滆壊鏍煎紡
         if len(custom_color) == 7:
-            # 检查是否只包含有效的十六进制字符
+            # 妫€鏌ユ槸鍚﹀彧鍖呭惈鏈夋晥鐨勫崄鍏繘鍒跺瓧绗?
             hex_part = custom_color[1:]
             valid_chars = '0123456789ABCDEF'
 
             if all(c in valid_chars for c in hex_part):
                 try:
-                    # 测试颜色是否有效
+                    # 娴嬭瘯棰滆壊鏄惁鏈夋晥
                     self.color_canvas.create_rectangle(0, 0, 1, 1, fill=custom_color)
                     self.select_color(custom_color)
-                    return  # 成功应用颜色
+                    return  # 鎴愬姛搴旂敤棰滆壊
                 except tk.TclError:
-                    pass  # 颜色无效，继续到错误提示
+                    pass  # 棰滆壊鏃犳晥锛岀户缁埌閿欒鎻愮ず
 
-        # 如果到达这里，说明输入无效
-        messagebox.showerror("无效颜色", "请输入有效的十六进制颜色代码。\n\n格式：# + 6位十六进制数字\n示例：#FF0000 (红色)、#00FF00 (绿色)、#0000FF (蓝色)")
+        # 濡傛灉鍒拌揪杩欓噷锛岃鏄庤緭鍏ユ棤鏁?
+        messagebox.showerror("鏃犳晥棰滆壊", "璇疯緭鍏ユ湁鏁堢殑鍗佸叚杩涘埗棰滆壊浠ｇ爜銆俓n\n鏍煎紡锛? + 6浣嶅崄鍏繘鍒舵暟瀛梊n绀轰緥锛?FF0000 (绾㈣壊)銆?00FF00 (缁胯壊)銆?0000FF (钃濊壊)")
 
     def on_ok(self):
-        """确定按钮"""
+        """Doc."""
         self.dialog.destroy()
 
     def on_cancel(self):
-        """取消按钮"""
+        """Doc."""
         self.selected_color = self.current_color
         self.dialog.destroy()
 
     def show(self):
-        """显示对话框并返回选择结果"""
+        """Doc."""
         self.dialog.wait_window()
         return self.selected_color, self.selected_scheme
 
@@ -354,45 +355,50 @@ class MultiCurveChartApp:
         self.root = root
         self.root.title("Multi-Curve Data Visualization Tool")
         
-        # 存储多个文件的数据
-        self.file_data = OrderedDict()  # 文件名 -> 数据字典
-        self.file_labels = {}  # 文件名 -> 自定义标签                                                
-        self.file_colors = {}  # 文件名 -> 颜色
+        # 瀛樺偍澶氫釜鏂囦欢鐨勬暟鎹?
+        self.file_data = OrderedDict()  # 鏂囦欢鍚?-> 鏁版嵁瀛楀吀
+        self.file_labels = {}  # 鏂囦欢鍚?-> 鑷畾涔夋爣绛?                                               
+        self.file_colors = {}  # 鏂囦欢鍚?-> 棰滆壊
+        self.file_enabled = {}
         
         self.color_schemes = COLOR_SCHEMES
 
-        # 默认配色方案
+        # 榛樿閰嶈壊鏂规
         self.current_scheme = 'Tableau 20'
         self.available_colors = self.color_schemes[self.current_scheme].copy()
         self.color_index = 0
         
-        # 初始化所有Tkinter变量
+        # 鍒濆鍖栨墍鏈塗kinter鍙橀噺
         self.smooth_enabled = tk.BooleanVar(value=False)
         self.mean_shadow_enabled = tk.BooleanVar(value=True)
         self.window_length = tk.IntVar(value=5)
         self.polyorder = tk.IntVar(value=2)
         self.mean_shadow_window = tk.IntVar(value=25)
+        self.figure_width = tk.DoubleVar(value=12.0)
+        self.figure_height = tk.DoubleVar(value=8.0)
+        self.last_data_dir = os.getcwd()
+        self.last_save_dir = os.getcwd()
 
         self.scheme_names_zh = SCHEME_NAMES_ZH
         self.scheme_names_reverse = SCHEME_NAMES_REVERSE
         
-        # 初始化界面组件
+        # 鍒濆鍖栫晫闈㈢粍浠?
         self.create_widgets()
         self.init_chart()
         
     def create_widgets(self):
-        # 创建控制面板
+        # 鍒涘缓鎺у埗闈㈡澘
         control_frame = ttk.Frame(self.root, padding=10)
         control_frame.pack(side=tk.TOP, fill=tk.X)
         
-        # 文件操作区域
+        # 鏂囦欢鎿嶄綔鍖哄煙
         file_frame = ttk.LabelFrame(control_frame, text="File Management", padding=5)
         file_frame.pack(side=tk.LEFT, padx=5, fill=tk.Y)
         
         ttk.Button(
             file_frame,
             text="Add Data Files",
-            command=self.add_multiple_files  # 支持多文件选择
+            command=self.add_multiple_files  # 鏀寔澶氭枃浠堕€夋嫨
         ).pack(side=tk.LEFT, padx=2)
         
         ttk.Button(
@@ -401,7 +407,7 @@ class MultiCurveChartApp:
             command=self.clear_all_files
         ).pack(side=tk.LEFT, padx=2)
         
-        # 坐标轴选择组件
+        # 鍧愭爣杞撮€夋嫨缁勪欢
         axis_frame = ttk.Frame(control_frame)
         axis_frame.pack(side=tk.LEFT, padx=10)
         
@@ -413,7 +419,7 @@ class MultiCurveChartApp:
         self.y_axis_combobox = ttk.Combobox(axis_frame, width=15)
         self.y_axis_combobox.pack(side=tk.LEFT, padx=2)
         
-        # 操作按钮
+        # 鎿嶄綔鎸夐挳
         ttk.Button(
             axis_frame,
             text="Refresh Chart",
@@ -437,12 +443,12 @@ class MultiCurveChartApp:
             width=6
         ).pack(side=tk.LEFT, padx=(0,5))
         
-        # 右侧控制面板
+        # 鍙充晶鎺у埗闈㈡澘
         control_right = ttk.Frame(control_frame)
         control_right.pack(side=tk.RIGHT)
 
-        # 配色方案选择
-        ttk.Label(control_right, text="配色方案:").pack(side=tk.LEFT, padx=(0,5))
+        # 閰嶈壊鏂规閫夋嫨
+        ttk.Label(control_right, text="閰嶈壊鏂规:").pack(side=tk.LEFT, padx=(0,5))
         self.scheme_var = tk.StringVar(value=self.scheme_names_zh.get(self.current_scheme, self.current_scheme))
         self.scheme_combo = ttk.Combobox(
             control_right,
@@ -454,22 +460,54 @@ class MultiCurveChartApp:
         self.scheme_combo.pack(side=tk.LEFT, padx=(0,10))
         self.scheme_combo.bind('<<ComboboxSelected>>', self.on_global_scheme_changed)
 
-        # 保存按钮
+        # 淇濆瓨鎸夐挳
         ttk.Button(
             control_right,
             text="Save Chart",
             command=self.save_chart
         ).pack(side=tk.LEFT, padx=5)
         
-        # 平滑功能控件
+        # 骞虫粦鍔熻兘鎺т欢
+        options_frame = ttk.Frame(self.root, padding=(10, 0, 10, 5))
+        options_frame.pack(side=tk.TOP, fill=tk.X)
+
+        ttk.Label(options_frame, text="Chart Size:").pack(side=tk.LEFT, padx=(0,5))
+        ttk.Label(options_frame, text="Width:").pack(side=tk.LEFT, padx=(0,2))
+        ttk.Spinbox(
+            options_frame,
+            from_=1,
+            to=100,
+            increment=0.5,
+            textvariable=self.figure_width,
+            width=5,
+            command=self.apply_chart_size
+        ).pack(side=tk.LEFT, padx=(0,5))
+
+        ttk.Label(options_frame, text="Height:").pack(side=tk.LEFT, padx=(0,2))
+        ttk.Spinbox(
+            options_frame,
+            from_=1,
+            to=100,
+            increment=0.5,
+            textvariable=self.figure_height,
+            width=5,
+            command=self.apply_chart_size
+        ).pack(side=tk.LEFT, padx=(0,5))
+
+        ttk.Button(
+            options_frame,
+            text="Apply Size",
+            command=self.apply_chart_size
+        ).pack(side=tk.LEFT, padx=(0,15))
+
         ttk.Checkbutton(
-            control_right,
+            options_frame,
             text="Smooth Curve",
             variable=self.smooth_enabled,
             command=self.toggle_smooth_options
         ).pack(side=tk.LEFT, padx=5)
         
-        self.smooth_frame = ttk.Frame(control_right)
+        self.smooth_frame = ttk.Frame(options_frame)
         
         ttk.Label(self.smooth_frame, text="Window:").pack(side=tk.LEFT)
         ttk.Spinbox(
@@ -490,11 +528,11 @@ class MultiCurveChartApp:
             width=3
         ).pack(side=tk.LEFT)
         
-        # 创建文件列表和图表区域
+        # 鍒涘缓鏂囦欢鍒楄〃鍜屽浘琛ㄥ尯鍩?
         main_frame = ttk.Frame(self.root)
         main_frame.pack(fill=tk.BOTH, expand=True)
         
-        # 左侧文件列表
+        # 宸︿晶鏂囦欢鍒楄〃
         list_frame = ttk.LabelFrame(main_frame, text="Loaded Files", padding=5)
         list_frame.pack(side=tk.LEFT, fill=tk.Y, padx=5, pady=5)
         
@@ -506,8 +544,10 @@ class MultiCurveChartApp:
             exportselection=False
         )
         self.file_listbox.pack(fill=tk.BOTH, expand=True)
+        self.file_listbox.bind('<Double-Button-1>', self.toggle_selected_file_enabled)
+        self.file_listbox.bind('<space>', self.toggle_selected_file_enabled)
         
-        # 文件列表按钮
+        # 鏂囦欢鍒楄〃鎸夐挳
         btn_frame = ttk.Frame(list_frame)
         btn_frame.pack(fill=tk.X, pady=2)
         
@@ -515,6 +555,18 @@ class MultiCurveChartApp:
             btn_frame,
             text="Rename Line",
             command=self.rename_selected_file
+        ).pack(side=tk.LEFT, padx=1)
+
+        ttk.Button(
+            btn_frame,
+            text="Move Up",
+            command=lambda: self.move_selected_files(-1)
+        ).pack(side=tk.LEFT, padx=1)
+
+        ttk.Button(
+            btn_frame,
+            text="Move Down",
+            command=lambda: self.move_selected_files(1)
         ).pack(side=tk.LEFT, padx=1)
 
         ttk.Button(
@@ -529,41 +581,45 @@ class MultiCurveChartApp:
             command=self.remove_selected_file
         ).pack(side=tk.LEFT, padx=1)
         
-        # 图表区域
+        # 鍥捐〃鍖哄煙
         chart_frame = ttk.Frame(main_frame)
         chart_frame.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=5, pady=5)
         
         self.chart_frame = chart_frame
+        self.chart_holder = ttk.Frame(chart_frame)
+        self.chart_holder.pack(anchor=tk.CENTER, expand=True)
+        self.chart_holder.pack_propagate(False)
+        self.chart_frame.bind('<Configure>', self.on_chart_frame_configure)
         
     def toggle_smooth_options(self):
-        """控制平滑参数控件的显示"""
+        """Doc."""
         if self.smooth_enabled.get():
             self.smooth_frame.pack(side=tk.LEFT, padx=5)
         else:
             self.smooth_frame.pack_forget()
 
     def on_global_scheme_changed(self, event):
-        """全局配色方案切换"""
+        """Doc."""
         chinese_name = self.scheme_var.get()
         new_scheme = self.scheme_names_reverse.get(chinese_name, chinese_name)
         if new_scheme != self.current_scheme:
             self.current_scheme = new_scheme
             self.available_colors = self.color_schemes[new_scheme].copy()
-            self.color_index = 0  # 重置颜色索引
+            self.color_index = 0  # 閲嶇疆棰滆壊绱㈠紩
 
-            # 重新为所有文件分配新配色方案的颜色
+            # 閲嶆柊涓烘墍鏈夋枃浠跺垎閰嶆柊閰嶈壊鏂规鐨勯鑹?
             for i, filename in enumerate(self.file_data.keys()):
                 if i < len(self.available_colors):
                     self.file_colors[filename] = self.available_colors[i]
                 else:
-                    # 如果配色方案颜色不够，循环使用
+                    # 濡傛灉閰嶈壊鏂规棰滆壊涓嶅锛屽惊鐜娇鐢?
                     self.file_colors[filename] = self.available_colors[i % len(self.available_colors)]
 
             self.update_file_list()
             self.update_chart()
     
     def apply_smoothing(self, y_data):
-        """应用Savitzky-Golay平滑"""
+        """Doc."""
         if not savgol_filter:
             messagebox.showerror("Error", "Please install scipy library: pip install scipy")
             return y_data
@@ -571,8 +627,8 @@ class MultiCurveChartApp:
         window = self.window_length.get()
         polyorder = self.polyorder.get()
         
-        # 确保窗口为奇数且小于数据长度
-        window = min(len(y_data)//2*2-1, window)  # 最大可用奇数
+        # 纭繚绐楀彛涓哄鏁颁笖灏忎簬鏁版嵁闀垮害
+        window = min(len(y_data)//2*2-1, window)  # 鏈€澶у彲鐢ㄥ鏁?
         window = max(3, window)
         if window % 2 == 0:
             window += 1
@@ -584,16 +640,51 @@ class MultiCurveChartApp:
             return y_data
 
     def get_mean_shadow_window(self):
-        """获取 Mean + Range Shadow 使用的滑动窗口大小。"""
+        """Doc."""
         try:
             return max(1, int(self.mean_shadow_window.get()))
         except Exception:
             return 25
+
+    def get_chart_size(self, show_error=True):
+        try:
+            width = float(self.figure_width.get())
+            height = float(self.figure_height.get())
+            if width <= 0 or height <= 0:
+                raise ValueError
+            return width, height
+        except Exception:
+            if show_error:
+                messagebox.showerror("Invalid Size", "Please enter positive numbers for Width and Height.")
+            return None
+
+    def apply_chart_size(self, redraw=True):
+        size = self.get_chart_size()
+        if not size:
+            return False
+
+        if hasattr(self, 'figure'):
+            old_size = getattr(self, 'target_chart_inches', None)
+            new_size = (round(size[0], 6), round(size[1], 6))
+            self.target_chart_inches = new_size
+            self.figure.set_size_inches(size[0], size[1], forward=True)
+            if old_size != new_size and hasattr(self, 'canvas'):
+                self.rebuild_chart_canvas()
+            elif hasattr(self, 'canvas'):
+                self.resize_chart_widget(size[0], size[1])
+            if redraw and hasattr(self, 'canvas'):
+                if len(self.figure.axes) > 0:
+                    self.figure.tight_layout(pad=1.2)
+                self.canvas.draw()
+                self.canvas.get_tk_widget().update_idletasks()
+        return True
     
     def save_chart(self):
-        """保存图表到文件"""
+        """Doc."""
         if not hasattr(self, 'figure') or len(self.figure.axes) == 0:
             messagebox.showwarning("Warning", "Please generate a chart first")
+            return
+        if not self.apply_chart_size(redraw=False):
             return
             
         filetypes = [
@@ -605,24 +696,98 @@ class MultiCurveChartApp:
         
         path = filedialog.asksaveasfilename(
             filetypes=filetypes,
-            defaultextension=".png"
+            defaultextension=".png",
+            initialdir=self.last_save_dir
         )
         
         if path:
+            self.last_save_dir = os.path.dirname(path)
             try:
+                width, height = self.get_chart_size()
+                self.figure.set_size_inches(width, height, forward=True)
                 self.figure.savefig(path, dpi=300, bbox_inches='tight')
+                self.enforce_chart_aspect()
                 messagebox.showinfo("Success", f"Chart saved to: {path}")
             except Exception as e:
                 messagebox.showerror("Save Failed", str(e))
     
     def init_chart(self):
-        # 初始化图表
-        self.figure = Figure(figsize=(12, 8))
-        self.canvas = FigureCanvasTkAgg(self.figure, master=self.chart_frame)
+        # 鍒濆鍖栧浘琛?        width, height = self.get_chart_size(show_error=False)
+        width, height = self.get_chart_size(show_error=False)
+        self.target_chart_inches = (round(width, 6), round(height, 6))
+        self.figure = Figure(figsize=(width, height))
+        self.canvas = FigureCanvasTkAgg(self.figure, master=self.chart_holder)
+        self.resize_chart_widget(width, height)
         self.canvas.get_tk_widget().pack(fill=tk.BOTH, expand=True)
+
+    def rebuild_chart_canvas(self):
+        old_widget = self.canvas.get_tk_widget()
+        old_widget.pack_forget()
+        old_widget.destroy()
+        self.canvas = FigureCanvasTkAgg(self.figure, master=self.chart_holder)
+        width, height = self.get_chart_size(show_error=False)
+        self.resize_chart_widget(width, height)
+        self.canvas.get_tk_widget().pack(fill=tk.BOTH, expand=True)
+        self.chart_frame.update_idletasks()
+
+    def resize_chart_widget(self, width, height):
+        dpi = self.figure.get_dpi()
+        self.target_chart_width = max(1, int(width * dpi))
+        self.target_chart_height = max(1, int(height * dpi))
+        pixel_width, pixel_height = self.get_fitted_chart_pixels()
+        self.chart_holder.configure(width=pixel_width, height=pixel_height)
+        self.canvas.get_tk_widget().configure(width=pixel_width, height=pixel_height)
+        self.figure.set_size_inches(
+            pixel_width / dpi,
+            pixel_height / dpi,
+            forward=True
+        )
+        self.chart_frame.update_idletasks()
+
+    def get_fitted_chart_pixels(self):
+        target_width = getattr(self, 'target_chart_width', 1200)
+        target_height = getattr(self, 'target_chart_height', 800)
+
+        available_width = max(1, self.chart_frame.winfo_width())
+        available_height = max(1, self.chart_frame.winfo_height())
+        if available_width <= 1 or available_height <= 1:
+            return target_width, target_height
+
+        scale = min(1.0, available_width / target_width, available_height / target_height)
+        return max(1, int(target_width * scale)), max(1, int(target_height * scale))
+
+    def enforce_chart_aspect(self):
+        if not hasattr(self, 'canvas') or not hasattr(self, 'target_chart_width'):
+            return
+
+        pixel_width, pixel_height = self.get_fitted_chart_pixels()
+        widget = self.canvas.get_tk_widget()
+        figure_width = int(round(self.figure.get_figwidth() * self.figure.get_dpi()))
+        figure_height = int(round(self.figure.get_figheight() * self.figure.get_dpi()))
+        if (
+            widget.winfo_width() == pixel_width
+            and widget.winfo_height() == pixel_height
+            and figure_width == pixel_width
+            and figure_height == pixel_height
+        ):
+            return
+
+        self.chart_holder.configure(width=pixel_width, height=pixel_height)
+        widget.configure(width=pixel_width, height=pixel_height)
+        self.figure.set_size_inches(
+            pixel_width / self.figure.get_dpi(),
+            pixel_height / self.figure.get_dpi(),
+            forward=True
+        )
+        if len(self.figure.axes) > 0:
+            self.figure.tight_layout(pad=1.2)
+        self.canvas.draw_idle()
+
+    def on_chart_frame_configure(self, event):
+        self.root.after_idle(self.enforce_chart_aspect)
     
     def add_multiple_files(self):
-        """添加多个JSON文件 - 支持同时选择多个文件"""
+        """Doc."""
         file_paths = filedialog.askopenfilenames(
             filetypes=[
                 ("Data files", "*.json *.xlsx *.xls *.csv *.txt"),
@@ -632,10 +797,12 @@ class MultiCurveChartApp:
                 ("Text files", "*.txt"),
                 ("All files", "*.*"),
             ],
-            title="Select Data Files - Multiple Selection Supported"
+            title="Select Data Files - Multiple Selection Supported",
+            initialdir=self.last_data_dir
         )
         
         if file_paths:
+            self.last_data_dir = os.path.dirname(file_paths[0])
             loaded_count = 0
             error_files = []
             
@@ -644,9 +811,9 @@ class MultiCurveChartApp:
                     if self.load_file_data(file_path):
                         filename = os.path.basename(file_path)
                         
-                        # 检查是否已经加载了该文件
+                        # 妫€鏌ユ槸鍚﹀凡缁忓姞杞戒簡璇ユ枃浠?
                         if filename in self.file_data:
-                            # 如果文件已存在，添加数字后缀
+                            # 濡傛灉鏂囦欢宸插瓨鍦紝娣诲姞鏁板瓧鍚庣紑
                             base_name, ext = os.path.splitext(filename)
                             counter = 1
                             while f"{base_name}_{counter}{ext}" in self.file_data:
@@ -655,32 +822,33 @@ class MultiCurveChartApp:
                         
                         self.file_data[filename] = self.temp_data
                         
-                        # 分配颜色（使用当前配色方案）
+                        # 鍒嗛厤棰滆壊锛堜娇鐢ㄥ綋鍓嶉厤鑹叉柟妗堬級
                         color = self.available_colors[self.color_index % len(self.available_colors)]
                         self.file_colors[filename] = color
                         self.color_index += 1
                         
-                        # 设置默认标签为文件名
+                        # 璁剧疆榛樿鏍囩涓烘枃浠跺悕
                         self.file_labels[filename] = filename
+                        self.file_enabled[filename] = True
                         
                         loaded_count += 1
                 except Exception as e:
                     error_files.append(f"{file_path}: {str(e)}")
             
             if loaded_count > 0:
-                # 更新文件列表显示
+                # 鏇存柊鏂囦欢鍒楄〃鏄剧ず
                 self.update_file_list()
-                # 更新坐标轴选项
+                # 鏇存柊鍧愭爣杞撮€夐」
                 self.update_axis_options()
                 
                 success_msg = f"{loaded_count} file(s) loaded successfully"
                 if error_files:
-                    success_msg += f"\n\nFailed files:\n" + "\n".join(error_files[:3])  # 最多显示3个错误
+                    success_msg += f"\n\nFailed files:\n" + "\n".join(error_files[:3])  # 鏈€澶氭樉绀?涓敊璇?
                 
                 messagebox.showinfo("Load Result", success_msg)
     
     def load_file_data(self, file_path):
-        """加载单个文件的数据"""
+        """Doc."""
         try:
             ext = os.path.splitext(file_path)[1].lower()
             if ext != ".json":
@@ -706,11 +874,11 @@ class MultiCurveChartApp:
             with open(file_path, 'r', encoding='utf-8') as f:
                 data = json.load(f)
                 
-            # 强制转换为字典格式
+            # 寮哄埗杞崲涓哄瓧鍏告牸寮?
             if not isinstance(data, dict):
                 data = {"data": [data]}
                 
-            # 转换所有值为列表
+            # 杞崲鎵€鏈夊€间负鍒楄〃
             processed_data = {}
             for k, v in data.items():
                 if not isinstance(v, list):
@@ -725,26 +893,28 @@ class MultiCurveChartApp:
             return False
     
     def update_file_list(self):
-        """更新文件列表显示"""
+        """Doc."""
         self.file_listbox.delete(0, tk.END)
         for filename in self.file_data.keys():
             label = self.file_labels.get(filename, filename)
             color = self.file_colors.get(filename, 'black')
-            self.file_listbox.insert(tk.END, f"{label} ({filename})")
+            enabled = self.file_enabled.get(filename, True)
+            checked = "[x]" if enabled else "[ ]"
+            self.file_listbox.insert(tk.END, f"{checked} {label} ({filename})")
             
-            # 设置颜色（如果可能的话）
+            # 璁剧疆棰滆壊锛堝鏋滃彲鑳界殑璇濓級
             try:
                 index = list(self.file_data.keys()).index(filename)
-                self.file_listbox.itemconfig(index, {'fg': color})
+                self.file_listbox.itemconfig(index, {'fg': color if enabled else 'gray'})
             except:
                 pass
     
     def update_axis_options(self):
-        """更新坐标轴选项"""
+        """Doc."""
         if not self.file_data:
             return
             
-        # 获取所有文件的共同字段
+        # 鑾峰彇鎵€鏈夋枃浠剁殑鍏卞悓瀛楁
         all_keys = set()
         for data in self.file_data.values():
             all_keys.update(data.keys())
@@ -755,14 +925,14 @@ class MultiCurveChartApp:
             self.x_axis_combobox['values'] = keys
             self.y_axis_combobox['values'] = sorted_keys
             
-            # 设置默认值
+            # 璁剧疆榛樿鍊?
             if not self.x_axis_combobox.get():
                 self.x_axis_combobox.set('episode' if 'episode' in all_keys else 'num')
             if not self.y_axis_combobox.get() and all_keys:
                 self.y_axis_combobox.set('reward' if 'reward' in all_keys else sorted_keys[0])
 
     def get_selected_filenames(self):
-        """获取文件列表中当前选中的文件名列表。"""
+        """Doc."""
         filenames = list(self.file_data.keys())
         return [
             filenames[index]
@@ -770,8 +940,32 @@ class MultiCurveChartApp:
             if 0 <= index < len(filenames)
         ]
 
+    def get_enabled_filenames(self):
+        return [
+            filename for filename in self.file_data.keys()
+            if self.file_enabled.get(filename, True)
+        ]
+
+    def toggle_selected_file_enabled(self, event=None):
+        filenames = list(self.file_data.keys())
+        if event is not None and getattr(event, 'num', None) == 1:
+            index = self.file_listbox.nearest(event.y)
+            selected_files = [filenames[index]] if 0 <= index < len(filenames) else []
+        else:
+            selected_files = self.get_selected_filenames()
+        if not selected_files:
+            return "break"
+
+        for filename in selected_files:
+            self.file_enabled[filename] = not self.file_enabled.get(filename, True)
+
+        self.update_file_list()
+        self.restore_file_selection(selected_files)
+        self.update_chart()
+        return "break"
+
     def get_single_selected_filename(self, action_name):
-        """获取单个选中文件；用于只支持单选的操作。"""
+        """Doc."""
         selected_files = self.get_selected_filenames()
         if not selected_files:
             messagebox.showwarning("Warning", "Please select a file first")
@@ -780,9 +974,48 @@ class MultiCurveChartApp:
             messagebox.showwarning("Warning", f"Please select only one file to {action_name.lower()}")
             return None
         return selected_files[0]
+
+    def rebuild_file_order(self, ordered_filenames):
+        self.file_data = OrderedDict(
+            (filename, self.file_data[filename])
+            for filename in ordered_filenames
+        )
+
+    def restore_file_selection(self, selected_filenames):
+        selected_set = set(selected_filenames)
+        self.file_listbox.selection_clear(0, tk.END)
+        for index, filename in enumerate(self.file_data.keys()):
+            if filename in selected_set:
+                self.file_listbox.selection_set(index)
+
+    def move_selected_files(self, direction):
+        selected_indices = list(self.file_listbox.curselection())
+        if not selected_indices:
+            messagebox.showwarning("Warning", "Please select at least one file first")
+            return
+
+        filenames = list(self.file_data.keys())
+        if direction < 0 and selected_indices[0] == 0:
+            return
+        if direction > 0 and selected_indices[-1] == len(filenames) - 1:
+            return
+
+        new_order = filenames[:]
+        if direction < 0:
+            for index in selected_indices:
+                new_order[index - 1], new_order[index] = new_order[index], new_order[index - 1]
+        else:
+            for index in reversed(selected_indices):
+                new_order[index], new_order[index + 1] = new_order[index + 1], new_order[index]
+
+        selected_filenames = [filenames[index] for index in selected_indices]
+        self.rebuild_file_order(new_order)
+        self.update_file_list()
+        self.restore_file_selection(selected_filenames)
+        self.update_chart()
     
     def rename_selected_file(self):
-        """重命名选中的文件线条"""
+        """Doc."""
         filename = self.get_single_selected_filename("Rename Line")
         if not filename:
             return
@@ -799,14 +1032,14 @@ class MultiCurveChartApp:
             self.update_chart()
 
     def change_file_color(self):
-        """更改选中文件的颜色"""
+        """Doc."""
         filename = self.get_single_selected_filename("Change Color")
         if not filename:
             return
 
         current_color = self.file_colors.get(filename, '#1f77b4')
 
-        # 显示颜色选择器对话框
+        # 鏄剧ず棰滆壊閫夋嫨鍣ㄥ璇濇
         color_picker = ColorPickerDialog(self.root, current_color, self.color_schemes)
         new_color, selected_scheme = color_picker.show()
 
@@ -814,16 +1047,16 @@ class MultiCurveChartApp:
             self.file_colors[filename] = new_color
             if selected_scheme:
                 self.current_scheme = selected_scheme
-                # 更新默认颜色列表
+                # 鏇存柊榛樿棰滆壊鍒楄〃
                 self.available_colors = self.color_schemes[self.current_scheme].copy()
             self.update_file_list()
             self.update_chart()
 
-            # 显示颜色更改成功消息
-            messagebox.showinfo("成功", f"'{filename}' 的颜色已更改为 {new_color}")
+            # 鏄剧ず棰滆壊鏇存敼鎴愬姛娑堟伅
+            messagebox.showinfo("鎴愬姛", f"'{filename}' 鐨勯鑹插凡鏇存敼涓?{new_color}")
     
     def remove_selected_file(self):
-        """移除选中的文件"""
+        """Doc."""
         selected_files = self.get_selected_filenames()
         if not selected_files:
             messagebox.showwarning("Warning", "Please select a file first")
@@ -839,6 +1072,7 @@ class MultiCurveChartApp:
                 del self.file_data[filename]
                 del self.file_labels[filename]
                 del self.file_colors[filename]
+                self.file_enabled.pop(filename, None)
             
             self.update_file_list()
             self.update_chart()
@@ -848,7 +1082,7 @@ class MultiCurveChartApp:
                 self.y_axis_combobox['values'] = []
     
     def clear_all_files(self):
-        """清空所有文件"""
+        """Doc."""
         if not self.file_data:
             return
 
@@ -856,6 +1090,7 @@ class MultiCurveChartApp:
             self.file_data.clear()
             self.file_labels.clear()
             self.file_colors.clear()
+            self.file_enabled.clear()
             self.color_index = 0
 
             self.file_listbox.delete(0, tk.END)
@@ -865,18 +1100,20 @@ class MultiCurveChartApp:
             self.update_chart()
     
     def validate_entries(self):
-        """验证输入"""
+        """Doc."""
         x_key = self.x_axis_combobox.get().strip()
         y_key = self.y_axis_combobox.get().strip()
         
         if not x_key or not y_key:
             return False
             
-        if not self.file_data:
+        enabled_files = self.get_enabled_filenames()
+        if not enabled_files:
             return False
             
-        # 检查至少有一个文件包含所需的字段
-        for data in self.file_data.values():
+        # 妫€鏌ヨ嚦灏戞湁涓€涓枃浠跺寘鍚墍闇€鐨勫瓧娈?
+        for filename in enabled_files:
+            data = self.file_data[filename]
             if y_key in data:
                 if x_key == 'num' or x_key in data:
                     return True
@@ -884,17 +1121,17 @@ class MultiCurveChartApp:
         return False
 
     def _is_sequence_collection(self, value):
-        """判断值是否为列表/元组集合。"""
+        """Doc."""
         return isinstance(value, (list, tuple))
 
     def _contains_nested_series(self, values):
-        """判断顶层列表中是否包含子序列。"""
+        """Doc."""
         if not self._is_sequence_collection(values):
             return False
         return any(self._is_sequence_collection(item) for item in values)
 
     def _clean_xy_series(self, raw_x, raw_y, use_index_x):
-        """清洗单条序列，返回过滤后的 x/y 数据。"""
+        """Doc."""
         if not self._is_sequence_collection(raw_y):
             return None
 
@@ -934,7 +1171,7 @@ class MultiCurveChartApp:
         return filtered_x, filtered_y
 
     def extract_series_from_file(self, filename, data, x_key, y_key):
-        """从单个文件中提取一条或多条有效序列。"""
+        """Doc."""
         if y_key not in data:
             return []
 
@@ -979,7 +1216,7 @@ class MultiCurveChartApp:
         return extracted
     
     def normalize_series(self, extracted):
-        """应用可选平滑并标准化提取的序列。"""
+        """Doc."""
         normalized = []
         for series_name, x_data, y_data in extracted:
             normalized.append((
@@ -990,7 +1227,7 @@ class MultiCurveChartApp:
         return normalized
 
     def process_file_data(self, filename, data, x_key, y_key):
-        """处理单个文件的数据"""
+        """Doc."""
         try:
             normalized = self.normalize_series(self.extract_series_from_file(filename, data, x_key, y_key))
             if not normalized:
@@ -1004,7 +1241,7 @@ class MultiCurveChartApp:
             return None
 
     def calculate_series_stats(self, series, include_range=False):
-        """按索引对齐多条序列，计算 mean/std，可选 min/max。"""
+        """Doc."""
         if not series:
             return None
 
@@ -1033,7 +1270,7 @@ class MultiCurveChartApp:
         return (x_data, mean_y, std_y, min_y, max_y) if include_range else (x_data, mean_y, std_y)
 
     def calculate_moving_stats(self, y_data, window_size):
-        """计算滑动平均和标准差。"""
+        """Doc."""
         if not y_data:
             return [], []
 
@@ -1064,22 +1301,28 @@ class MultiCurveChartApp:
             label=label,
             marker='None',
             alpha=alpha,
-            zorder=10 if linewidth > 1 else None
+            zorder=10
         )
 
+    def format_chart_title(self, title):
+        figure_width = max(1.0, self.figure.get_figwidth())
+        max_chars = max(22, int(figure_width * 10))
+        return "\n".join(textwrap.wrap(title, width=max_chars, break_long_words=False))
+
     def finalize_chart(self, ax, x_key, y_key, title, legend_kwargs):
-        ax.set_title(title, fontsize=14, pad=15)
+        ax.set_title(self.format_chart_title(title), fontsize=12, pad=12)
         ax.legend(**legend_kwargs)
         ax.set_xlabel(x_key if x_key != 'num' else 'Data Point Index', fontsize=12, labelpad=10)
         ax.set_ylabel(y_key, fontsize=12, labelpad=10)
-        ax.grid(True, linestyle='--', alpha=0.7)
+        ax.set_axisbelow(True)
+        ax.grid(True, linestyle='--', alpha=0.7, zorder=0)
         ax.spines['top'].set_visible(False)
         ax.spines['right'].set_visible(False)
-        self.figure.tight_layout()
+        self.figure.tight_layout(pad=1.2)
         self.canvas.draw()
 
     def plot_file_mean_shadow(self, ax, filename, data, x_key, y_key):
-        """按文件绘制 Mean + Range Shadow。"""
+        """Doc."""
         print(f"Processing mean shadow for file: {filename}")
         print(f"Available fields: {list(data.keys())}")
 
@@ -1107,7 +1350,8 @@ class MultiCurveChartApp:
                 upper_y,
                 color=color,
                 alpha=0.15,
-                edgecolor='none'
+                edgecolor='none',
+                zorder=1
             )
             self.plot_line(ax, x_data, mean_y, color, line_label, 2.0)
             print(f"Plotted mean shadow for {filename}: {len(normalized_series)} internal series")
@@ -1126,14 +1370,15 @@ class MultiCurveChartApp:
             upper_y,
             color=color,
             alpha=0.15,
-            edgecolor='none'
+            edgecolor='none',
+            zorder=1
         )
         self.plot_line(ax, x_data, mean_y, color, line_label, 2.0)
         print(f"Plotted single-series mean shadow for {filename}: {len(x_data)} data points")
         return True
 
     def plot_single_series(self, ax, filename, data, x_key, y_key):
-        """绘制单个文件的曲线，成功时返回 True。"""
+        """Doc."""
         print(f"Processing file: {filename}")
         print(f"Available fields: {list(data.keys())}")
 
@@ -1156,27 +1401,45 @@ class MultiCurveChartApp:
         return True
 
     def update_chart(self):
-        """更新图表 - 确保显示所有曲线"""
+        """Doc."""
+        if self.file_data and not self.get_enabled_filenames():
+            self.figure.clear()
+            self.canvas.draw()
+            self.canvas.get_tk_widget().update_idletasks()
+            return
+
         if not self.validate_entries():
             return
+        if not self.apply_chart_size(redraw=False):
+            return
+        self.chart_frame.update_idletasks()
+        self.enforce_chart_aspect()
             
         x_key = self.x_axis_combobox.get().strip()
         y_key = self.y_axis_combobox.get().strip()
+        enabled_files = self.get_enabled_filenames()
         
         self.figure.clear()
+        self.canvas.draw()
+        self.canvas.get_tk_widget().update_idletasks()
         ax = self.figure.add_subplot(111)
         
         lines_plotted = 0
         
-        # 调试信息
+        # 璋冭瘯淇℃伅
         print(f"Attempting to plot {len(self.file_data)} files...")
         print(f"X axis: {x_key}, Y axis: {y_key}")
 
         if self.mean_shadow_enabled.get():
             selected_files = self.get_selected_filenames()
-            mean_shadow_files = selected_files if selected_files else list(self.file_data.keys())
+            enabled_set = set(enabled_files)
+            mean_shadow_files = [
+                filename for filename in (selected_files if selected_files else enabled_files)
+                if filename in enabled_set
+            ]
 
-            for filename, data in self.file_data.items():
+            for filename in enabled_files:
+                data = self.file_data[filename]
                 if filename in mean_shadow_files:
                     if self.plot_file_mean_shadow(ax, filename, data, x_key, y_key):
                         lines_plotted += 1
@@ -1188,11 +1451,15 @@ class MultiCurveChartApp:
                 chart_title = f"{'Selected ' if selected_files else ''}Per-File Mean + Range Shadow - {y_key}"
                 self.finalize_chart(ax, x_key, y_key, chart_title, {'loc': 'best', 'frameon': False})
             else:
+                self.figure.clear()
+                self.canvas.draw()
+                self.canvas.get_tk_widget().update_idletasks()
                 messagebox.showwarning("Warning", "No data to plot")
             return
         
-        # 为每个文件绘制线条
-        for filename, data in self.file_data.items():
+        # 涓烘瘡涓枃浠剁粯鍒剁嚎鏉?
+        for filename in enabled_files:
+            data = self.file_data[filename]
             if self.plot_single_series(ax, filename, data, x_key, y_key):
                 lines_plotted += 1
         
@@ -1205,6 +1472,9 @@ class MultiCurveChartApp:
                 {'loc': 'best', 'frameon': True, 'fancybox': True, 'shadow': True}
             )
         else:
+            self.figure.clear()
+            self.canvas.draw()
+            self.canvas.get_tk_widget().update_idletasks()
             messagebox.showwarning("Warning", "No data to plot")
 
 

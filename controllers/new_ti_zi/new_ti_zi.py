@@ -81,7 +81,9 @@ class SupervisorRobot:
     def resetsimulation(self):
         self.robot.step(self.timestep)
         isremove = True
+        print("new_ti_zi重置")
         while True:
+            
             with open('D:\\compare_project_Spatiotemporal_attention_mechanism\\project_Spatiotemporal_attention_mechanism\\python_scripts\\resetFlag.txt', 'r') as file:
                 flag = file.read()
                 if flag == '0':

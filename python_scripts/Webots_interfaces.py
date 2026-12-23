@@ -111,6 +111,7 @@ class Darwin:
 
     def robot_reset(self):
         """重置机器人到初始姿态"""
+        print("重置机器人到初始姿态")
         a = -np.random.random() * 0.4 + 0.7
         b = -np.random.random() * 0.4 + 1.0
         
@@ -252,37 +253,38 @@ class Darwin:
             img: 原始图像数组
             img_tensor: 处理后的图像张量
         """
-        # 根据当前步数生成图像文件名
+        # Build the output filename for the current step.
         img_name = f"img_{step}.png"
-        # 使用Webots的相机API保存图像，100表示图像质量(0-100)
-        self.camera.saveImage(img_name, 100)
-        
-        # 确保目标目录存在
-        os.makedirs(path_list['photo_path'], exist_ok=True)
-        
-        # 直接保存到目标路径，而不是先保存后移动
+        save_dir = path_list['photo_path']
+        save_path = os.path.join(save_dir, img_name).replace("\\", "/")
+        fallback_source = os.path.join(path_list['photo_path_real'], img_name).replace("\\", "/")
+
+        # Ensure the target directory exists before saving.
+        os.makedirs(save_dir, exist_ok=True)
+
         try:
-            # 如果文件已经存在于源路径，则尝试移动
-            if os.path.exists(f"{path_list['photo_path_real']}/{img_name}"):
-                shutil.move(f"{path_list['photo_path_real']}/{img_name}", f"{path_list['photo_path']}/{img_name}")
-            # 如果文件不存在于源路径，则直接使用目标路径的文件
-            elif not os.path.exists(f"{path_list['photo_path']}/{img_name}"):
-                # 如果目标路径也没有文件，则复制一个空白图像作为替代
-                blank_img = Image.new('L', (128, 128), 255)  # 创建空白图像
-                blank_img.save(f"{path_list['photo_path']}/{img_name}")
+            self.camera.saveImage(save_path, 100)
+
+            # Some Webots setups still write into the controller cwd, so keep one fallback move.
+            if not os.path.exists(save_path) and os.path.exists(fallback_source):
+                shutil.move(fallback_source, save_path)
+
+            if not os.path.exists(save_path):
+                raise FileNotFoundError(
+                    f"camera.saveImage did not create image file. expected={save_path}, fallback_source={fallback_source}"
+                )
         except Exception as e:
-            print(f"处理图像文件时出错: {e}")
-            
-        # 使用PIL库打开保存的图像文件
-        img = Image.open(f"{path_list['photo_path']}/{img_name}")   
+            raise RuntimeError(f"保存相机图片失败: {e}")
+             
+        # Load the saved image for downstream preprocessing.
+        img = Image.open(save_path)
         # 将图像调整为128x128像素大小
         img = img.resize((128, 128))
         # 将图像转换为灰度图像（单通道）
         img = img.convert('L')  
         # 将处理后的图像保存到指定路径，添加"1.png"后缀
         os.makedirs(path_list['photo_path'], exist_ok=True)  # 确保保存路径存在
-        #img.save(os.path.join(path_list['photo_path'], img_name))
-        img.save(os.path.join(path_list['photo_path'], img_name).replace("\\", "/"))
+        img.save(save_path)
 
         # 将PIL图像转换为numpy数组，并归一化到0-1范围
         img_array = np.array(img) / 255.0
@@ -561,6 +563,7 @@ class Environment:
         """
         重置状态函数
         """  
+        print("重置状态函数")
         self.darwin.robot_reset()   # 重置机器人状态
         # 以记事本的形式传参，作为标识符
         with open(path_list['resetFlag'], 'r+') as file:

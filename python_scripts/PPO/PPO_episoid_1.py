@@ -14,7 +14,7 @@ if _PROJECT_ROOT not in sys.path:
     sys.path.insert(0, _PROJECT_ROOT)
 import numpy as np
 from python_scripts.PPO.PPO_PPOnet_2 import PPO2
-from python_scripts.PPO.PPO_PPOnet_attention2_1 import PPO, ActorCritic
+from python_scripts.PPO.PPO_PPOnet_attention_yuanban import PPO, ActorCritic
 from python_scripts.PPO.Replay_memory import ReplayMemory
 from python_scripts.PPO.Replay_memory_2 import ReplayMemory_2
 from python_scripts.PPO.PPO_episoid_2_1 import PPO_tai_episoid
@@ -32,7 +32,7 @@ class ModelRanking:
     一个用于追踪和管理N个最佳模型的辅助类。
     它使用最小堆来高效地找到当前性能最差的模型。
     """
-    def __init__(self, top_n=10):
+    def __init__(self, top_n=5):
         self.top_n = top_n
         self.rankings = []
         self.saved_paths = []
@@ -107,7 +107,7 @@ def PPO_episoid_1(model_path=None, max_steps_per_episode=500):
     ppo2_Ankle = PPO2(node_num=20, env_information=None)  # 创建PPO2对象
 
     # --- 初始化排行榜 ---
-    top_n_models = 10
+    top_n_models = 5
     model_ranking = ModelRanking(top_n=top_n_models)
     
     # 初始化日志写入器

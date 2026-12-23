@@ -18,6 +18,7 @@ if _PROJECT_ROOT not in sys.path:
     sys.path.insert(0, _PROJECT_ROOT)
 from python_scripts.DQN import DQN_episoid
 from python_scripts.PPO import PPO_episoid_1
+from python_scripts.PPO import DPO_episoid_1
 from python_scripts.SAC import SAC_episoid
 from python_scripts.Project_config import path_list
 
@@ -30,6 +31,7 @@ def main():
 
     print("将使用PPO进行训练")
     PPO_episoid_1.PPO_episoid_1()
+    #DPO_episoid_1.PPO_episoid_1()
 
     #print("将使用SAC进行训练")
     #SAC_episoid.SAC_episoid()
